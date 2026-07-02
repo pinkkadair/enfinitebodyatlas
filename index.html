@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#040810">
+<title>Hormone Dynamics Atlas — Adair Clinic</title>
+<meta name="description" content="Educational hormone symptom atlas for Adair Clinic. Explore symptom patterns, interactive body maps, and appointment prep — not a diagnostic tool.">
+<meta property="og:title" content="Hormone Dynamics Atlas — Adair Clinic">
+<meta property="og:description" content="Map your symptoms to hormone systems. Educational visualization for perimenopause, menopause, PCOS, thyroid, adrenal, and andropause patterns.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pinkkadair.github.io/enfinitebodyatlas/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pinkkadair.github.io/enfinitebodyatlas/">
+<script src="assets/site-config.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@200;300;400;500;600;700&display=swap');
+
+:root{
+  --bg:#040810;--panel:rgba(8,16,30,0.88);
+  --glass:rgba(255,255,255,0.03);--border:rgba(255,255,255,0.06);
+  --text:#cdd6e4;--dim:rgba(255,255,255,0.28);--bright:#f0f4fa;
+  --fem:#f06292;--fem2:#e040fb;--mal:#4fc3f7;--mal2:#00e5ff;
+  --green:#69f0ae;--red:#ff8a80;--amber:#ffd740;--purple:#b388ff;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Inter',-apple-system,sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --glow-fem:0 0 80px rgba(240,98,146,.12);
+  --glow-mal:0 0 80px rgba(79,195,247,.1);
+  --hdr-stack:96px;
+  --view-pad-extra:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100%;height:100%;overflow-x:hidden;overflow-y:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body.male-theme{--glow-fem:var(--glow-mal)}
+::selection{background:rgba(240,98,146,.25);color:var(--bright)}
+body.male-theme ::selection{background:rgba(79,195,247,.2)}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px}
+
+/* ══ AMBIENT ══ */
+.amb{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(140px);animation:drift 25s ease-in-out infinite alternate}
+.o1{width:700px;height:700px;top:-15%;left:15%;opacity:0.06}
+.o2{width:500px;height:500px;bottom:-10%;right:5%;opacity:0.05;animation-delay:-9s}
+.o3{width:350px;height:350px;top:50%;left:55%;opacity:0.04;animation-delay:-16s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,-40px) scale(1.08)}100%{transform:translate(-30px,25px) scale(.95)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(100,160,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(100,160,255,.015) 1px,transparent 1px);
+  background-size:80px 80px}
+/* Subtle film grain + vignette (premium depth) */
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.042;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift 8s steps(10) infinite;
+}
+@keyframes grainShift{0%,100%{transform:translate(0,0)}50%{transform:translate(-2%,-1%)}}
+.edge-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 45%,transparent 0%,rgba(0,0,0,.35) 100%);mix-blend-mode:multiply;opacity:.65}
+
+/* ══ HEADER (single row — avoids clipping; height drives --hdr-stack in JS) ══ */
+.hdr{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:8px 12px;
+  padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,rgba(4,8,16,.97),rgba(4,8,16,.72));backdrop-filter:blur(40px) saturate(1.2);border-bottom:1px solid var(--border);box-shadow:0 12px 40px rgba(0,0,0,.25);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;justify-self:start;max-width:100%}
+.brand-icon{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,rgba(79,195,247,.12),rgba(179,136,255,.12));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.brand h1{font-family:var(--serif);font-size:1.05rem;font-weight:600;color:var(--bright);letter-spacing:.02em;line-height:1.2}
+.brand span{font-size:.48rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-top:2px;line-height:1.3;max-width:min(240px,28vw)}
+.journey{display:flex;align-items:center;gap:4px;font-size:.52rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.22);justify-self:center;white-space:nowrap;max-width:min(100%,380px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0}
+.journey::-webkit-scrollbar{display:none}
+.journey .jz{padding:4px 8px;border-radius:999px;transition:color .35s var(--ease),background .35s var(--ease),box-shadow .35s var(--ease);flex-shrink:0}
+.journey .jz.jz-on{color:rgba(255,255,255,.88);background:rgba(255,255,255,.06);box-shadow:0 0 20px rgba(240,98,146,.12)}
+body.male-theme .journey .jz.jz-on{box-shadow:0 0 20px rgba(79,195,247,.12)}
+.journey .sep{opacity:.25;padding:0 1px;letter-spacing:0;flex-shrink:0}
+.hdr-right{display:flex;align-items:center;gap:8px;justify-self:end;flex-shrink:0}
+@media(max-width:720px){
+  .hdr{grid-template-columns:minmax(0,1fr) auto}
+  .journey{display:none!important}
+}
+@media(max-width:480px){.brand span{display:none}}
+
+.tog{display:flex;border-radius:22px;padding:2px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.tb{padding:6px 20px;border:none;border-radius:20px;font-family:var(--sans);font-size:.7rem;font-weight:500;letter-spacing:.05em;cursor:pointer;transition:all .35s var(--ease);color:var(--dim);background:transparent}
+.tb.af{color:var(--fem);background:linear-gradient(135deg,rgba(240,98,146,.18),rgba(224,64,251,.08));border:1px solid rgba(240,98,146,.2);box-shadow:0 0 16px rgba(240,98,146,.1)}
+.tb.am{color:var(--mal);background:linear-gradient(135deg,rgba(79,195,247,.18),rgba(0,229,255,.08));border:1px solid rgba(79,195,247,.2);box-shadow:0 0 16px rgba(79,195,247,.1)}
+.tb:hover:not(.af):not(.am){color:var(--text);background:rgba(255,255,255,.04)}
+
+/* ══ VIEWS ══ */
+.view{position:absolute;inset:0;padding-top:calc(var(--hdr-stack) + var(--view-pad-extra) + env(safe-area-inset-top, 0px));z-index:1;transition:opacity .6s var(--ease),transform .65s cubic-bezier(.22,1,.36,1)}
+.view.hidden{opacity:0;pointer-events:none;transform:translateY(18px) scale(.992)}
+.view.visible{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+
+/* ══ VIEW 1: SYMPTOM PICKER ══ */
+#v1{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:28px 20px calc(120px + env(safe-area-inset-bottom, 0px));min-height:100%;box-sizing:border-box}
+.v1-top{text-align:center;margin-bottom:24px;margin-top:0;flex-shrink:0;padding-top:8px}
+.v1-top h2{font-family:var(--serif);font-size:2.2rem;font-weight:400;color:var(--bright);margin-bottom:8px;letter-spacing:-.01em;line-height:1.28;padding-top:0}
+.v1-top p{font-size:.85rem;color:var(--dim);font-weight:300;max-width:500px;margin:0 auto;line-height:1.7}
+
+.sym-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:920px;width:100%;margin:0 auto 28px;padding:0 10px;box-sizing:border-box}
+.sym-card{
+  padding:12px 20px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--border);background:var(--glass);
+  transition:all .3s var(--ease);display:flex;align-items:center;gap:9px;
+  user-select:none;-webkit-user-select:none;max-width:100%;min-width:0;flex:0 1 auto;
+  animation:symIn .5s var(--ease-out) backwards;
+}
+.sym-card:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.2)}
+@keyframes symIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sym-card.picked{border-color:var(--fem);background:rgba(240,98,146,.08);box-shadow:0 0 20px rgba(240,98,146,.08)}
+.sym-card.picked.male{border-color:var(--mal);background:rgba(79,195,247,.08);box-shadow:0 0 20px rgba(79,195,247,.08)}
+.sym-ic{font-size:1.1rem}
+.sym-name{font-size:.78rem;font-weight:500;color:var(--text)}
+.sym-card.picked .sym-name{color:var(--bright)}
+.sym-check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.55rem;color:transparent;transition:all .3s var(--ease);flex-shrink:0}
+.sym-card.picked .sym-check{border-color:var(--fem);background:var(--fem);color:#fff}
+.sym-card.picked.male .sym-check{border-color:var(--mal);background:var(--mal)}
+
+.v1-actions{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px;margin-bottom:8px;flex-shrink:0;padding:0 12px;box-sizing:border-box}
+.explore-btn{
+  padding:14px 40px;border-radius:28px;border:none;
+  font-family:var(--sans);font-size:.85rem;font-weight:600;letter-spacing:.06em;
+  cursor:pointer;transition:all .4s var(--ease);
+  color:#fff;position:relative;overflow:hidden;width:100%;max-width:420px;
+}
+.explore-btn.fem{background:linear-gradient(135deg,var(--fem),var(--fem2));box-shadow:0 4px 30px rgba(240,98,146,.3),var(--glow-fem)}
+.explore-btn.mal{background:linear-gradient(135deg,var(--mal),var(--mal2));box-shadow:0 4px 30px rgba(79,195,247,.3),var(--glow-mal)}
+.explore-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);transform:translateX(-120%);transition:transform .6s var(--ease)}
+.explore-btn:hover:not(:disabled)::after{transform:translateX(120%)}
+.explore-btn:hover{transform:translateY(-2px);box-shadow:0 8px 44px rgba(240,98,146,.42),var(--glow-fem)}
+.explore-btn.mal:hover{box-shadow:0 8px 44px rgba(79,195,247,.38),var(--glow-mal)}
+.explore-btn:disabled{opacity:.3;cursor:default;transform:none;box-shadow:none}
+.explore-count{font-size:.7rem;font-weight:400;opacity:.7;margin-left:6px}
+
+/* ══ VIEW 2: RESULTS ══ */
+#v2{display:grid;grid-template-columns:300px 1fr 400px;height:calc(100dvh - var(--hdr-stack) - var(--view-pad-extra));overflow:hidden;align-content:stretch}
+#v2>.cond-panel,#v2>.body-center,#v2>.deep-panel{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+
+/* Left: Conditions */
+.cond-panel{background:var(--panel);backdrop-filter:blur(40px);border-right:1px solid var(--border);overflow-y:auto;padding:20px 14px calc(20px + env(safe-area-inset-bottom, 0px))}
+.col-h{display:flex;align-items:center;gap:8px;padding:0 10px 12px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.04)}
+.body-col-h{width:100%;max-width:440px;padding:0 4px 10px;margin-bottom:0;border-bottom:1px solid rgba(255,255,255,.06)}
+@media(max-width:900px){.body-col-h{display:none}}
+.col-h-ic{font-size:.55rem;opacity:.45}
+.col-h-t{font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.cond-label{font-size:.52rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding:0 10px;margin-bottom:14px}
+.cond-card{
+  padding:14px;border-radius:12px;cursor:pointer;
+  border:1px solid transparent;margin-bottom:6px;
+  transition:all .35s var(--ease);position:relative;
+}
+.cond-card:hover{background:rgba(255,255,255,.03);border-color:var(--border)}
+.cond-card.on{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.cond-card.on::after{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;border-radius:1px}
+.cc-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.cc-ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;border:1px solid var(--border);flex-shrink:0}
+.cc-title{font-family:var(--serif);font-size:1rem;font-weight:600;color:var(--bright)}
+.cc-match{font-size:.58rem;font-weight:500;letter-spacing:.04em;padding:2px 8px;border-radius:8px;margin-left:auto}
+.cc-desc{font-size:.72rem;color:var(--dim);line-height:1.6;font-weight:300}
+.back-btn{
+  display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;
+  border:1px solid var(--border);background:transparent;
+  font-family:var(--sans);font-size:.68rem;font-weight:500;color:var(--dim);
+  cursor:pointer;transition:all .3s var(--ease);margin-bottom:16px;
+}
+.back-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+
+/* Center: Body */
+.body-center{display:flex;align-items:flex-start;justify-content:center;position:relative;overflow:auto;min-height:0;padding:12px 8px calc(20px + env(safe-area-inset-bottom, 0px))}
+.body-center-inner{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:440px}
+.scene3d{perspective:1400px;width:100%;max-width:440px;min-height:min(420px,calc(100dvh - var(--hdr-stack) - var(--view-pad-extra) - 120px));display:flex;align-items:flex-start;justify-content:center;padding:4px 0}
+.stage{transform-style:preserve-3d;position:relative;width:100%;max-width:420px;min-height:min(560px,calc(100dvh - var(--hdr-stack) - var(--view-pad-extra) - 100px));display:flex;align-items:flex-start;justify-content:center}
+
+/* ══ ATLAS (reference imagery + network layer) ══ */
+.atlas-root{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 12px}
+.atlas-caption{font-size:.52rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.32);text-align:center;opacity:.9}
+.atlas-caption span{display:block;font-size:.45rem;letter-spacing:.12em;font-weight:500;color:rgba(255,255,255,.18);margin-top:4px}
+.atlas-zoom-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;max-width:400px;margin-bottom:6px}
+.atlas-zoom-bar .az-hint{width:100%;text-align:center;font-size:.52rem;color:rgba(255,255,255,.28);letter-spacing:.04em;margin:0 0 4px}
+.az-btn,.az-reset,.az-pelvic{
+  font-family:var(--sans);font-size:.62rem;font-weight:500;padding:7px 11px;border-radius:10px;border:1px solid var(--border);
+  background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;transition:background .2s var(--ease),border-color .2s;
+}
+.az-btn:hover,.az-reset:hover,.az-pelvic:hover{background:rgba(255,255,255,.08)}
+.az-pelvic{border-color:rgba(240,98,146,.28);background:rgba(240,98,146,.08);color:rgba(255,255,255,.85)}
+body.male-theme .az-pelvic{border-color:rgba(79,195,247,.28);background:rgba(79,195,247,.08)}
+.az-range{width:min(200px,42vw);min-width:100px;accent-color:var(--fem)}
+body.male-theme .az-range{accent-color:var(--mal)}
+.atlas-viewport{
+  width:100%;max-width:400px;max-height:min(68vh,700px);overflow:auto;border-radius:20px;border:1px solid rgba(255,255,255,.1);
+  background:radial-gradient(ellipse at 50% 30%,rgba(20,30,50,.5) 0%,#000 70%);-webkit-overflow-scrolling:touch;scroll-behavior:smooth;
+  box-shadow:inset 0 0 80px rgba(0,0,0,.45),var(--glow-fem);
+}
+body.male-theme .atlas-viewport{box-shadow:inset 0 0 80px rgba(0,0,0,.45),var(--glow-mal)}
+.atlas-manip{display:block;width:100%;transform-origin:50% 42%;transition:transform .32s var(--ease-out);will-change:transform}
+/* Must match atlas PNG aspect (682×1024) or hotspots drift vs object-fit:contain letterboxing */
+.atlas-viewport .atlas-frame{position:relative;width:100%;max-width:400px;aspect-ratio:682/1024;margin:0 auto}
+.atlas-frame{position:relative;width:100%;max-width:400px;aspect-ratio:682/1024;border-radius:20px;overflow:hidden;isolation:isolate;cursor:grab;touch-action:pan-x pan-y pinch-zoom;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 28px 100px rgba(0,0,0,.55),0 0 140px rgba(240,98,146,.12),inset 0 1px 0 rgba(255,255,255,.06)}
+.atlas-frame::before{
+  content:'';position:absolute;inset:-1px;border-radius:21px;padding:1px;z-index:30;pointer-events:none;
+  background:linear-gradient(125deg,rgba(240,98,146,.45),rgba(179,136,255,.2),rgba(0,229,255,.25),rgba(240,98,146,.35));
+  background-size:300% 300%;animation:borderFlow 10s ease infinite;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.55;
+}
+.atlas-frame.male{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 28px 100px rgba(0,0,0,.55),0 0 140px rgba(79,195,247,.12),inset 0 1px 0 rgba(255,255,255,.06)}
+.atlas-frame.male::before{background:linear-gradient(125deg,rgba(79,195,247,.5),rgba(0,229,255,.25),rgba(179,136,255,.2),rgba(79,195,247,.4));opacity:.45}
+@keyframes borderFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.atlas-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;background:#000;
+  filter:saturate(1.1) contrast(1.08) brightness(.96);opacity:0;transition:opacity .85s var(--ease-out)}
+.atlas-photo.ph-loaded{opacity:1}
+.atlas-bloom{position:absolute;inset:-25%;pointer-events:none;background:radial-gradient(circle at 50% 14%,var(--bloom,rgba(240,98,146,.2)),transparent 52%);
+  mix-blend-mode:screen;opacity:.55;animation:bloomDrift 7s ease-in-out infinite alternate}
+.atlas-frame.male .atlas-bloom{--bloom:rgba(79,195,247,.18)}
+@keyframes bloomDrift{0%{transform:translateY(0) scale(1);opacity:.45}100%{transform:translateY(-6px) scale(1.04);opacity:.72}}
+.atlas-grid-overlay{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.92}
+.atlas-net-svg{width:100%;height:100%;display:block}
+.atlas-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(0,0,0,.5) 100%)}
+.atlas-scanlines{position:absolute;inset:0;pointer-events:none;opacity:.04;background:repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 1px,transparent 1px 3px);animation:scanMove 11s linear infinite}
+@keyframes scanMove{to{background-position:0 120px}}
+.atlas-hots{position:absolute;inset:0;pointer-events:none}
+.atlas-hots .hp{pointer-events:auto}
+.hp:focus{outline:2px solid rgba(255,255,255,.35);outline-offset:3px;border-radius:50%}
+.hp.pinned .hp-core{box-shadow:0 0 14px var(--hc),0 0 28px var(--hc)}
+.atlas-viewport:active .atlas-frame{cursor:grabbing}
+.atlas-photo,.atlas-grid-overlay{transition:opacity .85s var(--ease-out)}
+
+.atlas-rail{
+  width:100%;max-width:400px;padding:14px 16px;border-radius:14px;
+  border:1px solid var(--border);background:rgba(6,12,24,.88);backdrop-filter:blur(18px);
+  font-size:.72rem;line-height:1.65;color:rgba(255,255,255,.52);font-weight:300;
+}
+.atlas-rail strong{color:rgba(255,255,255,.78);font-weight:500}
+.atlas-rail .rail-h{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;font-weight:600}
+
+.signal-panel{width:100%;max-width:400px;padding:14px 16px;border-radius:16px;background:rgba(6,12,24,.82);border:1px solid var(--border);backdrop-filter:blur(22px)}
+.signal-title{font-family:var(--serif);font-size:.88rem;font-weight:600;color:rgba(255,255,255,.82);margin-bottom:4px}
+.signal-note{font-size:.58rem;color:var(--dim);line-height:1.5;margin-bottom:10px;font-weight:300}
+.signal-row{display:grid;grid-template-columns:108px 1fr 36px;align-items:center;gap:8px;margin:7px 0}
+.signal-lbl{font-size:.58rem;font-weight:500;color:rgba(255,255,255,.45);letter-spacing:.03em}
+.signal-track{height:7px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.signal-fill{height:100%;border-radius:6px;box-shadow:0 0 14px rgba(255,255,255,.15);transition:width 1s var(--ease);position:relative;overflow:hidden}
+.signal-fill::after{
+  content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  animation:signalSheen 2.2s ease-in-out infinite;opacity:.5;
+}
+@keyframes signalSheen{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.signal-pct{font-size:.58rem;font-weight:600;color:rgba(255,255,255,.45);text-align:right}
+.v1-mission{max-width:640px;margin:0 auto 20px;padding:0 8px;text-align:center}
+.v1-mission p{font-size:.72rem;color:rgba(255,255,255,.38);line-height:1.75;font-weight:300}
+.edu-foot{font-size:.58rem;color:rgba(255,255,255,.22);text-align:center;padding:12px 20px 8px;line-height:1.6;font-weight:300;max-width:560px;flex-shrink:0}
+
+/* Bridge: symptom → results handoff */
+.bridge{
+  position:fixed;inset:0;top:calc(var(--hdr-stack) + var(--view-pad-extra));z-index:190;display:flex;align-items:flex-start;justify-content:center;padding:20px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background:rgba(2,6,14,.78);backdrop-filter:blur(24px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility 0s linear .5s;
+}
+@media(min-height:520px){.bridge{align-items:center}}
+.bridge.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s var(--ease),visibility 0s linear 0s}
+.bridge-card{
+  width:100%;max-width:540px;border-radius:20px;padding:28px 26px 24px;
+  border:1px solid var(--border);background:rgba(10,18,34,.94);box-shadow:0 24px 80px rgba(0,0,0,.5);
+  animation:bridgePop .55s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes bridgePop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.bridge-card h2{font-family:var(--serif);font-size:1.45rem;font-weight:500;color:var(--bright);margin-bottom:12px;text-align:center}
+.bridge-lead{font-size:.82rem;line-height:1.75;color:rgba(255,255,255,.55);font-weight:300;margin-bottom:16px;text-align:center}
+.bridge-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:18px}
+.br-chip{font-size:.68rem;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text)}
+.bridge-steps{font-size:.74rem;line-height:1.75;color:var(--dim);font-weight:300;margin-bottom:22px;padding:0 4px}
+.bridge-steps li{margin:8px 0 8px 18px}
+.bridge-go{
+  width:100%;padding:14px 24px;border-radius:14px;border:none;font-family:var(--sans);font-size:.84rem;font-weight:600;letter-spacing:.04em;
+  cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--fem),var(--fem2));box-shadow:0 4px 28px rgba(240,98,146,.28);transition:transform .25s var(--ease),box-shadow .25s;
+}
+.bridge-go:hover{transform:translateY(-2px);box-shadow:0 6px 36px rgba(240,98,146,.35)}
+.bridge-go.mal{background:linear-gradient(135deg,var(--mal),var(--mal2));box-shadow:0 4px 28px rgba(79,195,247,.25)}
+.bridge-go.mal:hover{box-shadow:0 6px 36px rgba(79,195,247,.32)}
+.bridge-skip{margin-top:12px;font-size:.65rem;color:var(--dim);background:none;border:none;cursor:pointer;text-decoration:underline;padding:6px;font-family:var(--sans)}
+body.bridge-on .hdr .tog{pointer-events:none;opacity:.55}
+body.bridge-on .hdr .brand{pointer-events:none;opacity:.7}
+
+/* Hotspots on body */
+.hp{position:absolute;cursor:pointer;z-index:35;transition:all .4s var(--ease)}
+.hp-dot{width:10px;height:10px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+.hp-core{width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 4px var(--hc),0 0 10px var(--hc);transition:all .4s var(--ease);position:relative;z-index:2}
+.hp-ring{position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--hc);opacity:0;transition:opacity .4s var(--ease)}
+.hp.lit .hp-ring{opacity:.4;animation:rp 2.5s ease-in-out infinite}
+.hp.lit .hp-core{width:7px;height:7px;box-shadow:0 0 8px var(--hc),0 0 20px var(--hc)}
+@keyframes rp{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(2.2);opacity:0}}
+.hp-lbl{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(3px);white-space:nowrap;font-size:.58rem;font-weight:600;letter-spacing:.05em;padding:4px 10px;border-radius:5px;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);border:1px solid var(--border);color:rgba(255,255,255,.85);opacity:0;pointer-events:none;transition:all .25s var(--ease)}
+.hp-lbl::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:3px solid transparent;border-top-color:rgba(0,0,0,.88)}
+.hp:hover .hp-lbl,.hp.pinned .hp-lbl{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Symptom tags floating on body */
+.body-tag{
+  position:absolute;z-index:15;pointer-events:none;
+  padding:4px 10px;border-radius:6px;
+  font-size:.55rem;font-weight:600;letter-spacing:.04em;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(6px);
+  border:1px solid;color:var(--bright);
+  opacity:0;transition:all .5s var(--ease);
+  white-space:nowrap;
+}
+.body-tag.show{opacity:1}
+
+/* Right: Deep dive */
+.deep-panel{background:var(--panel);backdrop-filter:blur(40px);border-left:1px solid var(--border);overflow-y:auto;padding:20px 22px calc(28px + env(safe-area-inset-bottom, 0px))}
+.deep-col-h{border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:14px;padding-left:0!important}
+@media(max-width:900px){.deep-col-h{display:none}}
+
+.dp-welcome{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:auto;min-height:200px;text-align:left;padding-top:8px}
+.dp-welcome h2{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:rgba(255,255,255,.82);margin-bottom:10px;text-align:center;width:100%}
+.dp-welcome p{font-size:.76rem;color:var(--dim);line-height:1.75;max-width:640px;font-weight:300;margin-bottom:10px;text-wrap:balance}
+.dp-welcome .next-steps{margin-top:22px}
+.dp-welcome .wel-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0;width:100%}
+.dp-welcome .wel-chip{font-size:.62rem;padding:5px 10px;border-radius:8px;background:rgba(240,98,146,.08);border:1px solid rgba(240,98,146,.15);color:var(--text)}
+.dp-welcome.male .wel-chip{background:rgba(79,195,247,.08);border-color:rgba(79,195,247,.15)}
+
+/* Condition detail */
+.dp-content{display:none;animation:slideUp .5s var(--ease)}
+.dp-content.vis{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.dp-head{display:flex;align-items:center;gap:14px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.dp-ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:1px solid var(--border)}
+.dp-head h2{font-family:var(--serif);font-size:1.2rem;font-weight:600;color:var(--bright)}
+.dp-head small{font-size:.62rem;color:var(--dim);display:block;margin-top:2px;font-weight:400}
+
+.sec{margin-bottom:24px}
+.sec-t{font-size:.55rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec-body{font-size:.82rem;line-height:1.8;color:rgba(255,255,255,.55);font-weight:300}
+
+/* Hormone involved cards */
+.horm-card{
+  padding:14px;border-radius:10px;margin-bottom:8px;
+  border:1px solid var(--border);background:var(--glass);
+  cursor:pointer;transition:all .3s var(--ease);
+}
+.horm-card:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.horm-card h4{font-size:.82rem;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.horm-card p{font-size:.72rem;color:var(--dim);line-height:1.6;font-weight:300}
+.horm-expand{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.horm-card.open .horm-expand{display:block}
+.horm-card .expand-arrow{margin-left:auto;font-size:.6rem;color:var(--dim);transition:transform .3s var(--ease)}
+.horm-card.open .expand-arrow{transform:rotate(180deg)}
+
+.lohi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lo,.hi{border-radius:8px;padding:10px;font-size:.72rem;line-height:1.6;font-weight:300}
+.lo{background:rgba(255,82,82,.05);border:1px solid rgba(255,82,82,.1);color:rgba(255,140,140,.7)}
+.hi{background:rgba(255,215,64,.05);border:1px solid rgba(255,215,64,.1);color:rgba(255,215,100,.7)}
+.lo h5,.hi h5{font-size:.58rem;font-weight:600;letter-spacing:.06em;margin-bottom:4px}
+
+/* Symptom list */
+.sym-list{display:flex;flex-wrap:wrap;gap:5px}
+.sym-tag{padding:5px 11px;border-radius:6px;font-size:.68rem;font-weight:400;background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.1);color:var(--red)}
+.sym-tag.yours{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.25);font-weight:600}
+
+/* BHRT Card */
+.bhrt{border-radius:12px;padding:18px;border:1px solid rgba(105,240,174,.12);background:linear-gradient(135deg,rgba(105,240,174,.04),rgba(0,229,255,.02))}
+.bhrt h4{font-family:var(--serif);font-size:.95rem;font-weight:600;color:rgba(105,240,174,.8);margin-bottom:8px}
+.bhrt p{font-size:.78rem;line-height:1.75;color:rgba(105,240,174,.5);font-weight:300}
+.bhrt-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.bhrt-tag{padding:4px 10px;border-radius:10px;font-size:.6rem;font-weight:500;background:rgba(105,240,174,.06);border:1px solid rgba(105,240,174,.12);color:rgba(105,240,174,.65)}
+
+/* Deep dive expand */
+.dd-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 14px;border-radius:8px;
+  border:1px solid var(--border);background:transparent;
+  font-family:var(--sans);font-size:.65rem;font-weight:500;letter-spacing:.04em;
+  color:var(--dim);cursor:pointer;transition:all .3s var(--ease);margin-top:8px;
+}
+.dd-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+
+/* Lab section (hidden by default) */
+.lab-section{display:none;margin-top:14px;padding:14px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
+.lab-section.vis{display:block;animation:slideUp .4s var(--ease)}
+.lab-section h5{font-size:.7rem;font-weight:600;color:var(--text);margin-bottom:8px}
+.lab-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:.72rem}
+.lab-name{color:var(--dim);font-weight:400}
+.lab-val{color:var(--text);font-weight:500}
+
+/* ══ START OVER BTN (in header) ══ */
+.start-over{
+  padding:6px 18px;border-radius:18px;
+  border:1px solid var(--border);background:transparent;
+  font-family:var(--sans);font-size:.68rem;font-weight:500;letter-spacing:.04em;
+  color:var(--dim);cursor:pointer;transition:all .3s var(--ease);
+  display:none;align-items:center;gap:5px;margin-right:12px;
+}
+.start-over:hover{color:var(--bright);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.start-over.show{display:flex}
+
+/* ══ NEXT STEPS SECTION ══ */
+.next-steps{
+  border-radius:14px;padding:22px;margin-top:8px;
+  border:1px solid rgba(179,136,255,.15);
+  background:linear-gradient(135deg,rgba(179,136,255,.05),rgba(240,98,146,.03));
+  position:relative;overflow:hidden;
+}
+.next-steps::before{
+  content:'';position:absolute;top:-40%;right:-30%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(179,136,255,.04) 0%,transparent 50%);pointer-events:none;
+}
+.next-steps h3{
+  font-family:var(--serif);font-size:1.05rem;font-weight:600;
+  color:rgba(179,136,255,.85);margin-bottom:6px;position:relative;z-index:1;
+}
+.next-steps .ns-sub{
+  font-size:.78rem;line-height:1.7;color:rgba(255,255,255,.45);
+  font-weight:300;margin-bottom:16px;position:relative;z-index:1;
+}
+.ns-provider{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;border-radius:10px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  margin-bottom:16px;position:relative;z-index:1;
+}
+.ns-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(240,98,146,.2),rgba(179,136,255,.2));
+  border:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+}
+.ns-name{font-size:.85rem;font-weight:600;color:var(--bright)}
+.ns-cred{font-size:.65rem;color:var(--dim);margin-top:1px;font-weight:400;letter-spacing:.02em}
+.ns-clinic{font-size:.62rem;color:var(--dim);margin-top:1px}
+
+.checklist-title{
+  font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:10px;position:relative;z-index:1;
+}
+.checklist{list-style:none;position:relative;z-index:1}
+.checklist li{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 0;font-size:.78rem;line-height:1.6;
+  color:rgba(255,255,255,.55);font-weight:300;
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.checklist li:last-child{border-bottom:none}
+.cl-check{
+  width:18px;height:18px;border-radius:5px;flex-shrink:0;margin-top:2px;
+  border:1.5px solid rgba(179,136,255,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.55rem;color:transparent;cursor:pointer;
+  transition:all .3s var(--ease);background:transparent;
+}
+.cl-check:hover{border-color:rgba(179,136,255,.6);background:rgba(179,136,255,.08)}
+.cl-check.done{border-color:var(--green);background:rgba(105,240,174,.15);color:var(--green)}
+.cl-text strong{color:rgba(255,255,255,.75);font-weight:500}
+
+.cta-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:14px;border-radius:12px;border:none;
+  font-family:var(--sans);font-size:.82rem;font-weight:600;letter-spacing:.04em;
+  cursor:pointer;transition:all .4s var(--ease);
+  color:#fff;margin-top:16px;position:relative;z-index:1;
+  background:linear-gradient(135deg,var(--purple),var(--fem));
+  box-shadow:0 4px 24px rgba(179,136,255,.25);
+}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 6px 32px rgba(179,136,255,.35)}
+.cta-btn.mal-cta{background:linear-gradient(135deg,var(--mal),var(--mal2));box-shadow:0 4px 24px rgba(79,195,247,.25)}
+.cta-btn.mal-cta:hover{box-shadow:0 6px 32px rgba(79,195,247,.35)}
+
+.ns-note{
+  font-size:.65rem;color:var(--dim);text-align:center;
+  margin-top:12px;font-weight:300;font-style:italic;
+  position:relative;z-index:1;line-height:1.5;
+}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:1100px){#v2{grid-template-columns:260px 1fr 360px}}
+@media(max-width:900px){
+  #v2{grid-template-columns:1fr;height:auto;min-height:calc(100dvh - var(--hdr-stack) - var(--view-pad-extra));max-height:none;overflow-y:auto;overflow-x:hidden}
+  #v2>.cond-panel,#v2>.body-center,#v2>.deep-panel{overflow-y:visible;overflow-x:hidden}
+  .cond-panel{border-right:none;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:10px;gap:4px}
+  .cond-label{display:none}.back-btn{display:none}
+  .cond-panel .col-h{display:none}
+  .cond-card{flex-shrink:0;min-width:160px;padding:10px}
+  .cc-desc{display:none}
+  .body-center{min-height:48vh;padding:8px 6px 16px}
+  .body-center-inner{max-width:100%}
+  .scene3d{min-height:min(480px,45vh);max-width:100%}
+  .stage{min-height:min(520px,45vh);max-width:100%}
+  .atlas-rail{font-size:.68rem;padding:12px 14px}
+  .deep-panel{border-left:none;border-top:1px solid var(--border)}
+  .v1-top h2{font-size:1.6rem}
+  .sym-grid{gap:8px}
+}
+@media(max-width:1024px){
+  :root{--view-pad-extra:18px}
+  #v1{padding-top:34px}
+  .v1-top{padding-top:12px}
+}
+@media(max-width:768px){
+  :root{--view-pad-extra:22px}
+  #v1{padding-top:38px}
+  .v1-top{padding-top:14px}
+  .v1-top h2{line-height:1.32}
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .orb,.noise{animation:none!important}
+  .noise{opacity:.025}
+  .atlas-frame::before{animation:none!important}
+  .signal-fill::after{display:none}
+  .sym-card{animation:none!important;opacity:1}
+  .explore-btn::after{display:none}
+  .view{transition:opacity .25s ease,transform .25s ease}
+  html{scroll-behavior:auto}
+}
+
+/* Focus visibility */
+button:focus-visible,a:focus-visible,.sym-card:focus-visible,.hp:focus-visible{outline:2px solid rgba(179,136,255,.65);outline-offset:2px}
+.tb:focus-visible{outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="amb">
+  <div class="orb o1" id="orb1"></div>
+  <div class="orb o2" id="orb2"></div>
+  <div class="orb o3" id="orb3"></div>
+</div>
+<div class="grid-bg"></div>
+<div class="noise" aria-hidden="true"></div>
+<div class="edge-vignette" aria-hidden="true"></div>
+
+<div id="bridge" class="bridge" aria-modal="true" role="dialog" aria-labelledby="bridgeTitle"></div>
+
+<header class="hdr">
+  <div class="brand">
+    <div class="brand-icon">✦</div>
+    <div><h1>Adair Clinic</h1><span>Hormone dynamics atlas — perimenopause, menopause, PCOS &amp; more</span></div>
+  </div>
+  <nav class="journey" id="journeyStrip" aria-label="Experience steps">
+    <span class="jz jz-on" data-s="select">Symptoms</span><span class="sep" aria-hidden="true">→</span>
+    <span class="jz" data-s="bridge">Context</span><span class="sep" aria-hidden="true">→</span>
+    <span class="jz" data-s="atlas">Atlas</span>
+  </nav>
+  <div class="hdr-right">
+    <button class="start-over" id="startOver" onclick="startOver()">← Start Over</button>
+    <div class="tog">
+      <button class="tb af" data-g="female" onclick="setGen('female')">Female</button>
+      <button class="tb" data-g="male" onclick="setGen('male')">Male</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══ VIEW 1: SYMPTOMS ══ -->
+<div class="view visible" id="v1">
+  <div class="v1-top">
+    <h2>What Are You Experiencing?</h2>
+    <p>Select what matches your day-to-day experience. The atlas maps symptoms to the hormone systems most often involved — including perimenopause, menopause, PCOS, thyroid overlap, stress–adrenal patterns, and male andropause.</p>
+  </div>
+  <div class="v1-mission">
+    <p>This tool is built for clarity, not diagnosis: it translates common complaints (hot flashes, irregular cycles, mood shifts, metabolic changes, and more) into a visual picture of where signals originate and how they interact.</p>
+  </div>
+  <div class="sym-grid" id="symGrid"></div>
+  <div class="v1-actions">
+    <button class="explore-btn fem" id="exploreBtn" disabled onclick="goResults()">
+      See Your Symptoms <span class="explore-count" id="expCount"></span>
+    </button>
+  </div>
+  <p class="edu-foot">Educational visualization only. Hormone balance is individual; confirm patterns with a qualified clinician and appropriate testing.</p>
+</div>
+
+<!-- ══ VIEW 2: RESULTS ══ -->
+<div class="view hidden" id="v2">
+  <div class="cond-panel" id="condPanel"></div>
+  <div class="body-center">
+    <div class="body-center-inner">
+      <div class="col-h body-col-h"><span class="col-h-ic">◈</span><span class="col-h-t">Interactive map</span></div>
+      <div class="scene3d"><div class="stage" id="stage"></div></div>
+      <aside class="atlas-rail" id="atlasRail" aria-live="polite">
+        <div class="rail-h">Body map</div>
+        <p id="atlasRailBody"><strong>Interactive 3D:</strong> zoom and use pelvic focus to study organ detail. Tap a dot for that control center.</p>
+      </aside>
+    </div>
+  </div>
+  <div class="deep-panel" id="deepPanel">
+    <div class="col-h deep-col-h"><span class="col-h-ic">◇</span><span class="col-h-t">Guided detail</span></div>
+    <div class="dp-welcome" id="dpWel"></div>
+    <div class="dp-content" id="dpContent"></div>
+  </div>
+</div>
+
+<script src="assets/atlas-data.js"></script>
+<script>
+// ════════════════════════════════════
+// APP LOGIC (data in assets/atlas-data.js)
+// ════════════════════════════════════
+const _DATA_LOADED = typeof SYMPTOMS !== 'undefined' && typeof CONDITIONS !== 'undefined';
+if(!_DATA_LOADED){console.error('Atlas data failed to load. Check assets/atlas-data.js');}
+
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+let gen='female', picked=new Set(), selCond=null, openHorm=null, atlasPinnedKey=null, atlasPanAbort=null, bridgeClosing=false, atlasParallaxX=0, atlasParallaxY=0;
+
+/** Map hotspot id → rail copy key (paired organs share one blurb). */
+function atlasHintKey(k){
+  if(/^lung_[lr]$/.test(k))return 'lungs';
+  if(/^adrenal_[lr]$/.test(k))return 'adrenals';
+  if(/^kidney_[lr]$/.test(k))return 'kidneys';
+  if(/^ovary_[lr]$/.test(k))return 'ovaries';
+  if(/^teste_[lr]$/.test(k))return 'testes';
+  return k;
+}
+
+/** Whether a dot should light for this pattern’s bodyAreas list */
+function isAtlasAreaLit(k,litAreas){
+  if(litAreas.includes(k))return true;
+  if(litAreas.includes('brain')&&/^(hypothalamus|pituitary)$/.test(k))return true;
+  if(litAreas.includes('adrenals')&&/^adrenal_[lr]$/.test(k))return true;
+  if(litAreas.includes('kidneys')&&/^kidney_[lr]$/.test(k))return true;
+  if(litAreas.includes('ovaries')&&/^(ovary_[lr]|uterus)$/.test(k))return true;
+  if(litAreas.includes('testes')&&/^teste_[lr]$/.test(k))return true;
+  return false;
+}
+
+function escapeHtml(str){
+  if(!str)return'';
+  const d=document.createElement('div');
+  d.textContent=str;
+  return d.innerHTML;
+}
+function updateJourney(phase){
+  document.querySelectorAll('.journey .jz[data-s]').forEach(z=>{
+    z.classList.toggle('jz-on',z.dataset.s===phase);
+  });
+}
+
+// ════════════════════════════════════
+// SYMPTOM PICKER
+// ════════════════════════════════════
+function setGen(g){
+  gen=g;picked.clear();selCond=null;atlasPinnedKey=null;
+  closeBridgeIfOpen();
+  document.body.classList.toggle('male-theme',g==='male');
+  document.querySelectorAll('.tb').forEach(b=>{b.classList.remove('af','am');if(b.dataset.g===g)b.classList.add(g==='female'?'af':'am')});
+  document.querySelector('.explore-btn').className='explore-btn '+(g==='female'?'fem':'mal');
+  // Update ambient orbs
+  const c1=g==='female'?'#f06292':'#4fc3f7', c2=g==='female'?'#e040fb':'#00e5ff';
+  document.getElementById('orb1').style.background=c1;
+  document.getElementById('orb2').style.background=c2;
+  document.getElementById('orb3').style.background='#b388ff';
+  showView('v1');
+  renderSymptoms();
+}
+
+function renderSymptoms(){
+  const grid=document.getElementById('symGrid');
+  let h='';
+  Object.entries(SYMPTOMS).forEach(([k,v])=>{
+    if(v.g==='f'&&gen==='male')return;
+    if(v.g==='m'&&gen==='female')return;
+    const p=picked.has(k);
+    h+=`<div class="sym-card ${p?'picked':''} ${gen==='male'?'male':''}" onclick="toggleSym('${k}',this)">
+      <span class="sym-ic">${v.ic}</span>
+      <span class="sym-name">${v.n}</span>
+      <span class="sym-check">${p?'✓':''}</span>
+    </div>`;
+  });
+  grid.innerHTML=h;
+  grid.querySelectorAll('.sym-card').forEach((el,i)=>{
+    el.style.animationDelay=(Math.min(i,40)*0.018)+'s';
+    el.setAttribute('tabindex','0');
+    el.addEventListener('keydown',function(ev){
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click();}
+    });
+  });
+  updateBtn();
+}
+
+function toggleSym(k,el){
+  if(picked.has(k)){picked.delete(k);el.classList.remove('picked')}
+  else{picked.add(k);el.classList.add('picked');if(gen==='male')el.classList.add('male')}
+  el.querySelector('.sym-check').textContent=picked.has(k)?'✓':'';
+  updateBtn();
+}
+
+function updateBtn(){
+  const btn=document.getElementById('exploreBtn');
+  const cnt=document.getElementById('expCount');
+  btn.disabled=picked.size===0;
+  cnt.textContent=picked.size>0?`(${picked.size} selected)`:'';
+}
+
+// ════════════════════════════════════
+// RESULTS VIEW
+// ════════════════════════════════════
+function bridgeKeyHandler(ev){
+  if(ev.key==='Escape')closeBridgeToResults();
+}
+function closeBridgeIfOpen(){
+  const b=document.getElementById('bridge');
+  if(!b)return;
+  document.removeEventListener('keydown',bridgeKeyHandler);
+  document.body.classList.remove('bridge-on');
+  b.classList.remove('open');
+  b.innerHTML='';
+}
+function openBridge(){
+  const b=document.getElementById('bridge');
+  const isMal=gen==='male';
+  const chips=[...picked].map(k=>{
+    const s=SYMPTOMS[k];
+    return s?`<span class="br-chip">${s.ic} ${escapeHtml(s.n)}</span>`:'';
+  }).join('');
+  b.innerHTML=`
+    <div class="bridge-card">
+      <h2 id="bridgeTitle">What your symptoms are telling us</h2>
+      <p class="bridge-lead">These experiences often travel together through shared hormone networks. This step does not diagnose — it groups what you reported so you can explore overlaps with common patterns.</p>
+      <div class="bridge-chips">${chips}</div>
+      <ol class="bridge-steps" style="list-style:decimal;padding-left:1.25rem">
+        <li>Next you will see <strong>which patterns</strong> on the left share the most overlap with your selections.</li>
+        <li>The <strong>body map</strong> in the center lights up hubs those patterns involve; tap a dot for a short explanation.</li>
+        <li>Choose a pattern to open a <strong>plain-language guide</strong> on the right.</li>
+      </ol>
+      <button type="button" class="bridge-go ${isMal?'mal':''}" onclick="closeBridgeToResults()">Continue to patterns &amp; map</button>
+      <button type="button" class="bridge-skip" onclick="closeBridgeToResults()">Skip intro</button>
+    </div>`;
+  b.onclick=function(e){if(e.target===b)closeBridgeToResults();};
+  document.addEventListener('keydown',bridgeKeyHandler);
+  document.body.classList.add('bridge-on');
+  updateJourney('bridge');
+  requestAnimationFrame(()=>b.classList.add('open'));
+}
+function closeBridgeToResults(){
+  if(bridgeClosing)return;
+  bridgeClosing=true;
+  document.removeEventListener('keydown',bridgeKeyHandler);
+  const b=document.getElementById('bridge');
+  document.body.classList.remove('bridge-on');
+  b.classList.remove('open');
+  setTimeout(()=>{b.innerHTML='';finalizeResults();bridgeClosing=false;},420);
+}
+function finalizeResults(){
+  selCond=null;
+  atlasPinnedKey=null;
+  atlasParallaxX=0;atlasParallaxY=0;
+  showView('v2');
+  renderConditions();
+  renderBody();
+  renderDeep();
+  attachAtlasInteract();
+}
+function renderResultsWelcome(){
+  const wel=document.getElementById('dpWel');
+  if(!wel)return;
+  const chips=[...picked].map(k=>{
+    const s=SYMPTOMS[k];
+    return s?`<span class="wel-chip">${s.ic} ${escapeHtml(s.n)}</span>`:'';
+  }).join('');
+  wel.className='dp-welcome'+(gen==='male'?' male':'');
+  wel.style.display='flex';
+  wel.innerHTML=`
+    <h2>How to read your results</h2>
+    <p>You selected the experiences below. In clinic, these symptom clusters can suggest overlapping hormone pathways, but diagnosis always requires a licensed provider and appropriate testing.</p>
+    <div class="wel-chips">${chips}</div>
+    <p><strong>Left:</strong> patterns ranked by symptom overlap (educational only).</p>
+    <p><strong>Center:</strong> interactive 3D map — zoom, focus pelvic detail, tap glowing dots.</p>
+    <p><strong>Right:</strong> select a pattern for a full walkthrough, or use the checklist below anytime.</p>
+    ${appointmentBlockHtml()}`;
+}
+function goResults(){
+  if(picked.size===0)return;
+  openBridge();
+}
+function onAreaTap(ev,key){
+  if(ev){ev.preventDefault();ev.stopPropagation();}
+  atlasPinnedKey=(atlasPinnedKey===key)?null:key;
+  syncHpPinned();
+  updateAtlasRail(atlasPinnedKey);
+}
+function syncHpPinned(){
+  document.querySelectorAll('.hp[data-area]').forEach(el=>{
+    el.classList.toggle('pinned',el.dataset.area===atlasPinnedKey);
+  });
+}
+function updateAtlasRail(key){
+  const body=document.getElementById('atlasRailBody');
+  if(!body)return;
+  const hk=key?atlasHintKey(key):null;
+  const row=hk&&AREA_HINTS[hk];
+  if(!row){
+    body.innerHTML='<strong>Interactive 3D view:</strong> Use zoom and pelvic focus to inspect organs. Tap a dot for that control center. Move the pointer for subtle parallax.';
+    return;
+  }
+  body.innerHTML='<strong>'+escapeHtml(row.t)+'</strong> — '+escapeHtml(row.x);
+}
+function atlasComposeTransform(){
+  const manip=document.getElementById('atlasManip');
+  if(!manip)return;
+  const z=parseFloat(manip.dataset.zoom||'1');
+  const ox=manip.dataset.ox||'50';
+  const oy=manip.dataset.oy||'42';
+  manip.style.transformOrigin=ox+'% '+oy+'%';
+  const reduce=typeof window.matchMedia!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rot3d=reduce?'':'perspective(1100px) rotateX(2.2deg) rotateY(-3.2deg) ';
+  manip.style.transform=rot3d+'scale('+z+') translate('+atlasParallaxX+'px,'+atlasParallaxY+'px)';
+}
+function atlasZDelta(d){
+  const manip=document.getElementById('atlasManip');
+  const range=document.getElementById('azRange');
+  if(!manip)return;
+  let z=parseFloat(manip.dataset.zoom||'1')+d;
+  z=Math.min(2.4,Math.max(1,z));
+  manip.dataset.zoom=z.toFixed(2);
+  if(range)range.value=String(Math.round(z*100));
+  atlasComposeTransform();
+}
+function atlasZFromRange(z){
+  const manip=document.getElementById('atlasManip');
+  if(!manip)return;
+  const v=Math.min(2.4,Math.max(1,parseFloat(z)));
+  manip.dataset.zoom=v.toFixed(2);
+  atlasComposeTransform();
+}
+function atlasResetView(){
+  const manip=document.getElementById('atlasManip');
+  const vp=document.getElementById('atlasViewport');
+  const range=document.getElementById('azRange');
+  if(!manip)return;
+  manip.dataset.zoom='1';manip.dataset.ox='50';manip.dataset.oy='42';
+  atlasParallaxX=0;atlasParallaxY=0;
+  if(range)range.value='100';
+  if(vp)vp.scrollTop=0;
+  atlasComposeTransform();
+}
+function atlasPelvicFocus(){
+  const manip=document.getElementById('atlasManip');
+  const vp=document.getElementById('atlasViewport');
+  const range=document.getElementById('azRange');
+  if(!manip)return;
+  manip.dataset.ox='50';
+  manip.dataset.oy='74';
+  manip.dataset.zoom='1.88';
+  if(range)range.value='188';
+  atlasParallaxX=0;atlasParallaxY=0;
+  atlasComposeTransform();
+  if(vp)requestAnimationFrame(()=>{vp.scrollTop=Math.max(0,vp.scrollHeight-vp.clientHeight);});
+}
+function attachAtlasInteract(){
+  const vp=document.getElementById('atlasViewport');
+  const manip=document.getElementById('atlasManip');
+  if(!vp||!manip)return;
+  if(atlasPanAbort)atlasPanAbort.abort();
+  atlasPanAbort=new AbortController();
+  const sig=atlasPanAbort.signal;
+  vp.addEventListener('mousemove',ev=>{
+    const r=vp.getBoundingClientRect();
+    atlasParallaxX=((ev.clientX-r.left)/r.width-.5)*14;
+    atlasParallaxY=((ev.clientY-r.top)/r.height-.5)*10;
+    atlasComposeTransform();
+  },{signal:sig,passive:true});
+  vp.addEventListener('mouseleave',()=>{atlasParallaxX=0;atlasParallaxY=0;atlasComposeTransform();},{signal:sig});
+  vp.addEventListener('wheel',ev=>{
+    if(!ev.ctrlKey&&!ev.metaKey)return;
+    ev.preventDefault();
+    let z=parseFloat(manip.dataset.zoom||'1')+(ev.deltaY>0?-0.07:0.07);
+    z=Math.min(2.4,Math.max(1,z));
+    manip.dataset.zoom=z.toFixed(2);
+    const range=document.getElementById('azRange');
+    if(range)range.value=String(Math.round(z*100));
+    atlasComposeTransform();
+  },{signal:sig,passive:false});
+}
+function appointmentBlockHtml(){
+  const mal=gen==='male';
+  return`<div class="next-steps">
+      <h3>Ready to Feel Like Yourself Again?</h3>
+      <p class="ns-sub">Understanding your symptoms is the first step. The next step is getting expert care tailored to your body.</p>
+      <div class="ns-provider">
+        <div class="ns-avatar">👩‍⚕️</div>
+        <div>
+          <div class="ns-name">Kris, FNP-BC</div>
+          <div class="ns-cred">Board-Certified Family Nurse Practitioner</div>
+          <div class="ns-clinic">Adair Clinic — Hormone Balance Specialist</div>
+        </div>
+      </div>
+      <div class="checklist-title">📋 Prepare for Your Appointment</div>
+      <ul class="checklist">
+        <li><span class="cl-check" onclick="togCheck(this)">✓</span><span class="cl-text"><strong>Your Medical History</strong> — Past diagnoses, surgeries, and any ongoing conditions</span></li>
+        <li><span class="cl-check" onclick="togCheck(this)">✓</span><span class="cl-text"><strong>Current Medications & Supplements</strong> — Everything you take, including vitamins and over-the-counter products</span></li>
+        <li><span class="cl-check" onclick="togCheck(this)">✓</span><span class="cl-text"><strong>Symptom Timeline</strong> — When symptoms started, how often they happen, and if anything makes them better or worse</span></li>
+        <li><span class="cl-check" onclick="togCheck(this)">✓</span><span class="cl-text"><strong>Family History</strong> — Hormone conditions, thyroid problems, or early menopause in your family</span></li>
+        <li><span class="cl-check" onclick="togCheck(this)">✓</span><span class="cl-text"><strong>Previous Lab Work</strong> — Bring any recent blood work or hormone test results you may have</span></li>
+        <li><span class="cl-check" onclick="togCheck(this)">✓</span><span class="cl-text"><strong>Lifestyle Factors</strong> — Sleep habits, stress level, exercise routine, and diet</span></li>
+        <li><span class="cl-check" onclick="togCheck(this)">✓</span><span class="cl-text"><strong>Your Treatment Goals</strong> — What does feeling better look like to you? What matters most?</span></li>
+      </ul>
+      <button class="cta-btn ${mal?'mal-cta':''}" onclick="openClinicAppointment()">
+        📅 Schedule Your Appointment with Kris
+      </button>
+      <p class="ns-note">Being prepared helps Kris understand your full picture so she can create a care plan designed just for you.</p>
+      <p class="ns-note" style="margin-top:16px;font-style:normal;opacity:.55">This atlas is an educational visualization. It does not replace medical advice, examination, or laboratory testing.</p>
+    </div>`;
+}
+function openClinicAppointment(){
+  const url=(window.ATLAS_CONFIG&&window.ATLAS_CONFIG.clinicUrl)||'https://adairclinic.com';
+  if(typeof trackAtlasEvent==='function')trackAtlasEvent('appointment_cta_click',{symptoms:picked.size});
+  window.open(url,'_blank');
+}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>{v.classList.remove('visible');v.classList.add('hidden')});
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById(id).classList.add('visible');
+  if(id==='v1')updateJourney('select');
+  if(id==='v2')updateJourney('atlas');
+  const so=document.getElementById('startOver');
+  if(id==='v2') so.classList.add('show'); else so.classList.remove('show');
+  requestAnimationFrame(syncHdr);
+}
+function syncHdr(){
+  const el=document.querySelector('.hdr');
+  if(!el)return;
+  const hh=Math.max(96,Math.ceil(el.getBoundingClientRect().height));
+  document.documentElement.style.setProperty('--hdr-stack',hh+'px');
+}
+
+function startOver(){
+  picked.clear();selCond=null;openHorm=null;atlasPinnedKey=null;
+  closeBridgeIfOpen();
+  if(atlasPanAbort){atlasPanAbort.abort();atlasPanAbort=null;}
+  showView('v1');
+  renderSymptoms();
+}
+
+function goBack(){showView('v1')}
+
+function renderConditions(){
+  const panel=document.getElementById('condPanel');
+  let h=`<button class="back-btn" onclick="goBack()">← Change Symptoms</button>`;
+  h+=`<div class="col-h"><span class="col-h-ic">◎</span><span class="col-h-t">Symptom patterns</span></div>`;
+  h+=`<div class="cond-label">Possible Conditions</div>`;
+
+  // Score conditions by symptom match
+  const scored=[];
+  Object.entries(CONDITIONS).forEach(([k,c])=>{
+    if(c.g==='female'&&gen==='male')return;
+    if(c.g==='male'&&gen==='female')return;
+    const match=c.syms.filter(s=>picked.has(s));
+    if(match.length>0) scored.push({k,c,match:match.length,pct:Math.round(match.length/c.syms.length*100)});
+  });
+  scored.sort((a,b)=>b.match-a.match);
+
+  scored.forEach(({k,c,match,pct})=>{
+    const on=selCond===k;
+    const matchCol=pct>=60?'rgba(105,240,174,.12)':pct>=30?'rgba(255,215,64,.1)':'rgba(255,255,255,.05)';
+    const matchBord=pct>=60?'rgba(105,240,174,.3)':pct>=30?'rgba(255,215,64,.25)':'rgba(255,255,255,.15)';
+    const matchTxt=pct>=60?'rgba(105,240,174,.85)':pct>=30?'rgba(255,215,64,.85)':'rgba(255,255,255,.5)';
+    h+=`<div class="cond-card ${on?'on':''}" onclick="pickCond('${k}')" style="${on?'border-color:'+c.col+'30;':''}" >
+      ${on?`<style>.cond-card.on[onclick*="${k}"]::after{background:${c.col}}</style>`:''}
+      <div class="cc-head">
+        <div class="cc-ic" style="${on?'background:'+c.col+'15;border-color:'+c.col+'20':''}">${c.ic}</div>
+        <div class="cc-title">${c.n}</div>
+        <div class="cc-match" style="background:${matchCol};border:1px solid ${matchBord};color:${matchTxt}">${match} match${match!==1?'es':''}</div>
+      </div>
+      <div class="cc-desc">${c.short}</div>
+    </div>`;
+  });
+
+  if(scored.length===0){
+    h+=`<div style="padding:20px;text-align:center;color:var(--dim);font-size:.8rem">No strong matches found. Try selecting more symptoms.</div>`;
+  }
+
+  panel.innerHTML=h;
+}
+
+function pickCond(k){
+  selCond=selCond===k?null:k;
+  openHorm=null;
+  renderConditions();
+  renderBody();
+  renderDeep();
+}
+
+// ════════════════════════════════════
+// BODY RENDERING (clinical atlas imagery + signal mesh)
+// ════════════════════════════════════
+function mulberry32(seed){
+  return function(){
+    let t=(seed+=0x6d2b79f5);
+    t=Math.imul(t^t>>>15,t|1);
+    t^=t+Math.imul(t^t>>>7,t|61);
+    return((t^t>>>14)>>>0)/4294967296;
+  };
+}
+function hashSeed(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return h>>>0;
+}
+function renderBody(){
+  const st=document.getElementById('stage');
+  const female=gen==='female';
+  const ac=female?'#f06292':'#4fc3f7';
+  const ac2=female?'#e040fb':'#00e5ff';
+  const cond=selCond?CONDITIONS[selCond]:null;
+  const litAreas=cond?cond.bodyAreas:[];
+  const atlasSrc=female?'assets/female-atlas.png':'assets/male-atlas.png';
+  const rnd=mulberry32(hashSeed((selCond||'none')+'|'+gen));
+  const uid=Math.random().toString(36).slice(2,8);
+
+  /*
+   * Hotspots: anterior view, patient-facing. (R)/(L) = patient’s right/left.
+   * Frame aspect matches PNG (682×1024) so % align with the rendered body (no letterboxing drift).
+   * Positions calibrated to standard female/male organ maps + this artwork’s silhouette.
+   */
+  const areaMapFemale={
+    brain:{t:"8.6%",l:"50%",c:"#b388ff",n:"Brain"},
+    hypothalamus:{t:"10.8%",l:"49.8%",c:"#ff7043",n:"Hypothalamus"},
+    pituitary:{t:"12.1%",l:"50.6%",c:"#ffca28",n:"Pituitary"},
+    thyroid:{t:"20.5%",l:"50%",c:"#00e5ff",n:"Thyroid system"},
+    thymus:{t:"27.8%",l:"50%",c:"#26c6da",n:"Thymus"},
+    lung_r:{t:"31.5%",l:"41.5%",c:"#8d6e63",n:"Lung (R)"},
+    lung_l:{t:"31.5%",l:"58.5%",c:"#8d6e63",n:"Lung (L)"},
+    heart:{t:"33.6%",l:"54%",c:"#ff5252",n:"Heart system"},
+    liver:{t:"40.5%",l:"35.5%",c:"#b71c1c",n:"Liver"},
+    spleen:{t:"44.8%",l:"67%",c:"#c62828",n:"Spleen"},
+    stomach:{t:"41.8%",l:"60.5%",c:"#d81b60",n:"Stomach"},
+    pancreas:{t:"46.8%",l:"50.5%",c:"#ffd740",n:"Pancreas"},
+    adrenal_r:{t:"47.5%",l:"38.2%",c:"#ffab40",n:"Adrenal (R)"},
+    adrenal_l:{t:"47.5%",l:"61.8%",c:"#ffab40",n:"Adrenal (L)"},
+    kidney_r:{t:"51.2%",l:"38.2%",c:"#00897b",n:"Kidney (R)"},
+    kidney_l:{t:"51.2%",l:"61.8%",c:"#00897b",n:"Kidney (L)"},
+    intestines:{t:"58.2%",l:"50%",c:"#ff8f00",n:"Intestines"},
+    uterus:{t:"71.8%",l:"50%",c:"#f48fb1",n:"Uterus"},
+    bladder:{t:"76.6%",l:"50%",c:"#90a4ae",n:"Bladder"},
+    ovary_r:{t:"72.4%",l:"42%",c:"#f06292",n:"Ovary (R)"},
+    ovary_l:{t:"72.4%",l:"58%",c:"#f06292",n:"Ovary (L)"},
+    bones:{t:"66.2%",l:"50%",c:"#b0bec5",n:"Pelvis & bones"},
+    muscles:{t:"26%",l:"26%",c:"#ef5350",n:"Muscles"},
+    skin:{t:"10%",l:"70%",c:"#ffab91",n:"Skin & hair"},
+  };
+  const areaMapMale={
+    brain:{t:"8.6%",l:"50%",c:"#b388ff",n:"Brain"},
+    hypothalamus:{t:"10.8%",l:"49.8%",c:"#ff7043",n:"Hypothalamus"},
+    pituitary:{t:"12.1%",l:"50.6%",c:"#ffca28",n:"Pituitary"},
+    thyroid:{t:"20.5%",l:"50%",c:"#00e5ff",n:"Thyroid system"},
+    thymus:{t:"27.8%",l:"50%",c:"#26c6da",n:"Thymus"},
+    lung_r:{t:"31.5%",l:"41.5%",c:"#8d6e63",n:"Lung (R)"},
+    lung_l:{t:"31.5%",l:"58.5%",c:"#8d6e63",n:"Lung (L)"},
+    heart:{t:"33.6%",l:"54%",c:"#ff5252",n:"Heart system"},
+    liver:{t:"40.5%",l:"35.5%",c:"#b71c1c",n:"Liver"},
+    spleen:{t:"44.8%",l:"67%",c:"#c62828",n:"Spleen"},
+    stomach:{t:"41.8%",l:"60.5%",c:"#d81b60",n:"Stomach"},
+    pancreas:{t:"46.8%",l:"50.5%",c:"#ffd740",n:"Pancreas"},
+    adrenal_r:{t:"47.5%",l:"38.2%",c:"#ffab40",n:"Adrenal (R)"},
+    adrenal_l:{t:"47.5%",l:"61.8%",c:"#ffab40",n:"Adrenal (L)"},
+    kidney_r:{t:"51.2%",l:"38.2%",c:"#00897b",n:"Kidney (R)"},
+    kidney_l:{t:"51.2%",l:"61.8%",c:"#00897b",n:"Kidney (L)"},
+    intestines:{t:"58.2%",l:"50%",c:"#ff8f00",n:"Intestines"},
+    bladder:{t:"76.6%",l:"50%",c:"#90a4ae",n:"Bladder"},
+    teste_r:{t:"84.2%",l:"44.8%",c:"#448aff",n:"Testis (R)"},
+    teste_l:{t:"84.2%",l:"55.2%",c:"#448aff",n:"Testis (L)"},
+    bones:{t:"66.2%",l:"50%",c:"#b0bec5",n:"Pelvis & bones"},
+    muscles:{t:"26%",l:"26%",c:"#ef5350",n:"Muscles"},
+    skin:{t:"10%",l:"70%",c:"#ffab91",n:"Skin & hair"},
+  };
+  const areaMap=female?areaMapFemale:areaMapMale;
+
+  let nodes='';
+  for(let i=0;i<110;i++){
+    const x=28+rnd()*264;
+    const y=12+rnd()*536;
+    const r=(0.35+rnd()*1.25).toFixed(2);
+    const o=(0.028+rnd()*0.14).toFixed(3);
+    const col=rnd()>0.52?ac:(rnd()>0.48?ac2:'#ffffff');
+    nodes+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" opacity="${o}"/>`;
+  }
+  const spine=`M160 52 L160 108 M160 108 L165 158 M158 158 L142 218 M162 158 L178 218`;
+  const gon=female
+    ?`M142 220 Q138 262 132 292 M178 220 Q182 262 188 292`
+    :`M148 222 Q156 288 160 318 M172 222 Q164 288 160 318`;
+  const limb=`M132 48 Q88 92 78 168 M188 48 Q232 92 242 168`;
+  const paths=[spine,gon,limb].map(d=>`<path d="${d}" stroke="${ac}" stroke-width="${(0.12+rnd()*0.14).toFixed(2)}" fill="none" opacity="${(0.035+rnd()*0.045).toFixed(3)}"/>`).join('');
+
+  const svgNet=`<svg class="atlas-net-svg" viewBox="0 0 320 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <filter id="nb-${uid}" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="0.55" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <radialGradient id="ng-${uid}" cx="50%" cy="22%"><stop offset="0%" stop-color="${ac}" stop-opacity="0.22"/><stop offset="65%" stop-color="transparent"/></radialGradient>
+    </defs>
+    <rect width="320" height="560" fill="url(#ng-${uid})" opacity="0.95"/>
+    <g filter="url(#nb-${uid})">${nodes}</g>
+    <g>${paths}</g>
+  </svg>`;
+
+  const sig=computeNetworkSignals(picked,selCond);
+  const sigLbl=['Estrogen axis','Progesterone axis','Androgen axis','Stress (cortisol) axis'];
+  const sigRows=sig.map((pct,i)=>`
+    <div class="signal-row">
+      <span class="signal-lbl">${sigLbl[i]}</span>
+      <div class="signal-track"><div class="signal-fill" style="width:0%;background:linear-gradient(90deg,${ac}55,${ac2})" data-w="${pct}"></div></div>
+      <span class="signal-pct">${pct}%</span>
+    </div>`).join('');
+
+  const signalPanel=`
+    <div class="signal-panel">
+      <div class="signal-title">${cond?cond.n+' — network view':'Hormone network (from your symptoms)'}</div>
+      <div class="signal-note">Axes summarize your selected symptoms (averaged)${cond?', then lightly blended with the pattern you highlight on the left':''}. Teaching visualization — not a lab interpretation.</div>
+      ${sigRows}
+    </div>`;
+
+  let hp='';
+  Object.entries(areaMap).forEach(([k,a])=>{
+    if(!female&&(k.startsWith('ovary_')||k==='uterus'))return;
+    if(female&&/^teste_[lr]$/.test(k))return;
+    const zoneActive=isAtlasAreaLit(k,litAreas);
+    const hpc=['hp',cond&&zoneActive?'lit':'',atlasPinnedKey===k?'pinned':''].filter(Boolean).join(' ');
+    hp+=`<div class="${hpc}" data-area="${k}" role="button" tabindex="0" style="top:${a.t};left:${a.l};transform:translate(-50%,-50%);--hc:${a.c}"
+      onclick="onAreaTap(event,'${k}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();onAreaTap(event,'${k}');}">
+      <div class="hp-dot"><div class="hp-ring"></div><div class="hp-core"></div></div>
+      <div class="hp-lbl">${a.n}</div>
+    </div>`;
+  });
+
+  let tags='';
+  if(cond&&cond.bodyTags){
+    cond.bodyTags.forEach((bt,i)=>{
+      tags+=`<div class="body-tag show" style="top:${bt.t};left:${bt.l};border-color:${cond.col}40;animation-delay:${i*0.1}s">${bt.text}</div>`;
+    });
+  }
+
+  const pelvicLbl=female?'Pelvic & reproductive focus':'Lower body focus';
+  st.innerHTML=`
+    <div class="atlas-root">
+      <div class="atlas-caption">Clinical atlas + live hormone mesh<span>Labels align to this anterior illustration · illustrative only · zoom is uniform (markers stay on organs)</span></div>
+      <div class="atlas-zoom-bar">
+        <p class="az-hint">Zoom: slider or ⌃ + scroll · Use focus for uterus / ovaries / pelvic organs · Scroll inside the frame when zoomed</p>
+        <button type="button" class="az-btn" onclick="atlasZDelta(-0.08)">−</button>
+        <input type="range" class="az-range" id="azRange" min="100" max="240" value="100" step="2" aria-label="Zoom level" oninput="atlasZFromRange(this.value/100)">
+        <button type="button" class="az-btn" onclick="atlasZDelta(0.08)">+</button>
+        <button type="button" class="az-pelvic" onclick="atlasPelvicFocus()">${pelvicLbl}</button>
+        <button type="button" class="az-reset" onclick="atlasResetView()">Reset view</button>
+      </div>
+      <div class="atlas-viewport" id="atlasViewport">
+        <div class="atlas-manip" id="atlasManip" data-zoom="1" data-ox="50" data-oy="42">
+          <div class="atlas-frame ${female?'':'male'}">
+            <img class="atlas-photo" src="${atlasSrc}" alt="${female?'Female':'Male'} endocrine atlas" width="682" height="1024" decoding="async" fetchpriority="high" onload="this.classList.add('ph-loaded')" onerror="this.alt='Body map image unavailable';this.style.opacity='0.35'"/>
+            <div class="atlas-bloom"></div>
+            <div class="atlas-grid-overlay">${svgNet}</div>
+            <div class="atlas-vignette"></div>
+            <div class="atlas-scanlines"></div>
+            <div class="atlas-hots">${hp}${tags}</div>
+          </div>
+        </div>
+      </div>
+      ${signalPanel}
+    </div>`;
+  requestAnimationFrame(()=>{
+    st.querySelectorAll('.signal-fill').forEach(el=>{
+      const w=el.getAttribute('data-w');
+      if(w!=null&&w!=='') el.style.width=w+'%';
+    });
+    const im=st.querySelector('.atlas-photo');
+    if(im&&im.complete)im.classList.add('ph-loaded');
+  });
+  syncHpPinned();
+  updateAtlasRail(atlasPinnedKey);
+  atlasParallaxX=0;atlasParallaxY=0;
+  atlasComposeTransform();
+  attachAtlasInteract();
+}
+
+// ════════════════════════════════════
+// DEEP DIVE PANEL
+// ════════════════════════════════════
+function renderDeep(){
+  const wel=document.getElementById('dpWel'),con=document.getElementById('dpContent');
+  if(!selCond){
+    wel.style.display='flex';
+    con.classList.remove('vis');
+    con.innerHTML='';
+    renderResultsWelcome();
+    return;
+  }
+  wel.style.display='none';con.classList.add('vis');
+  const c=CONDITIONS[selCond];
+  const fullText=c.full.split('\n\n').map(p=>`<p style="margin-bottom:12px">${p}</p>`).join('');
+
+  con.innerHTML=`
+    <div class="dp-head">
+      <div class="dp-ic" style="background:${c.col}10;border-color:${c.col}18">${c.ic}</div>
+      <div><h2 style="color:${c.col}">${c.n}</h2><small>${c.age}</small></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>📖</span> What Is Happening</div>
+      <div class="sec-body">${fullText}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>🧪</span> Hormones Involved</div>
+      ${c.hormones.map((h,i)=>`
+        <div class="horm-card ${openHorm===i?'open':''}" onclick="togHorm(${i})">
+          <h4 style="color:${h.col}">${h.ic} ${h.n} <span class="expand-arrow">▼</span></h4>
+          <p>${h.role}</p>
+          <div class="horm-expand">
+            <div class="lohi">
+              <div class="lo"><h5>📉 When Too Low</h5>${h.lo}</div>
+              <div class="hi"><h5>📈 When Too High</h5>${h.hi}</div>
+            </div>
+            ${h.lab?`<div class="lab-section vis" style="margin-top:12px"><h5>🔬 Lab Reference</h5>${h.lab.split('\n').map(l=>{const[nm,vl]=l.split(':');return`<div class="lab-row"><span class="lab-name">${nm}</span><span class="lab-val">${vl||''}</span></div>`;}).join('')}</div>`:''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>⚠️</span> Common Symptoms</div>
+      <div class="sym-list">
+        ${c.syms.map(sk=>{const s=SYMPTOMS[sk];if(!s)return'';const yours=picked.has(sk);return`<span class="sym-tag ${yours?'yours':''}">${s.ic} ${s.n}${yours?' ✓':''}</span>`;}).join('')}
+      </div>
+      <div style="margin-top:8px;font-size:.62rem;color:var(--dim)">✓ = symptoms you selected</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>✦</span> Treatment with BHRT</div>
+      <div class="bhrt">
+        <h4>Bioidentical Hormone Therapy</h4>
+        <p>${c.bhrt}</p>
+        <div class="bhrt-tags">${c.methods.map(m=>`<span class="bhrt-tag">${m}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    ${appointmentBlockHtml()}
+  `;
+}
+
+function togHorm(i){openHorm=openHorm===i?null:i;renderDeep();}
+
+function togCheck(el){el.classList.toggle('done');}
+
+// ════════════════════════════════════
+// INIT
+// ════════════════════════════════════
+document.getElementById('orb1').style.background='#f06292';
+document.getElementById('orb2').style.background='#e040fb';
+document.getElementById('orb3').style.background='#b388ff';
+updateJourney('select');
+renderSymptoms();
+initAtlasAnalytics();
+window.addEventListener('resize',syncHdr);
+window.addEventListener('orientationchange',()=>setTimeout(syncHdr,280));
+if(window.visualViewport)window.visualViewport.addEventListener('resize',syncHdr);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(syncHdr,40));
+setTimeout(syncHdr,0);
+</script>
+</body>
+</html>
